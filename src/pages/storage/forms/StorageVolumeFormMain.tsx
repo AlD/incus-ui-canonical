@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { FC, useEffect } from "react";
 import {
   Col,
   Input,
@@ -46,8 +46,27 @@ const StorageVolumeFormMain: FC<Props> = ({
   const poolDriver = pool?.driver;
   const isCreating = formik.values.isCreating;
 
-
-
+  useEffect(() => {
+    if (
+      isCreating &&
+      formik.values.pool &&
+      formik.values.clusterMember === undefined &&
+      pools.length > 0 &&
+      clusterMembers.length > 0
+    ) {
+      if (hasMemberLocalVolumes(formik.values.pool, pools, settings)) {
+        void formik.setFieldValue("clusterMember", clusterMembers[0].server_name);
+      }
+    }
+  }, [
+    isCreating,
+    formik.values.pool,
+    formik.values.clusterMember,
+    pools,
+    clusterMembers,
+    settings,
+    formik,
+  ]);
   return (
     <ScrollableForm>
       <Row>
